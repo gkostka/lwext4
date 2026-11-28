@@ -118,6 +118,13 @@ extern "C" {
 #define CONFIG_HAVE_OWN_ASSERT 1
 #endif
 
+/**@brief   Report failed assertions to the user provided
+ *          ext4_user_assert() instead (takes precedence over
+ *          CONFIG_HAVE_OWN_ASSERT).*/
+#ifndef CONFIG_USE_USER_ASSERT
+#define CONFIG_USE_USER_ASSERT 0
+#endif
+
 /**@brief   Statistics of block device*/
 #ifndef CONFIG_BLOCK_DEV_ENABLE_STATS
 #define CONFIG_BLOCK_DEV_ENABLE_STATS 1

@@ -44,7 +44,7 @@ extern "C" {
 #include <ext4_config.h>
 #include <ext4_errno.h>
 
-#if !CONFIG_HAVE_OWN_ASSERT
+#if !CONFIG_HAVE_OWN_ASSERT && !CONFIG_USE_USER_ASSERT
 #include <assert.h>
 #endif
 
@@ -162,7 +162,24 @@ uint32_t ext4_dmask_get(void);
 
 #if CONFIG_DEBUG_ASSERT
 /**@brief   Debug assertion.*/
-#if CONFIG_HAVE_OWN_ASSERT
+#if CONFIG_USE_USER_ASSERT
+/**@brief   User provided handler for a failed assertion. It must not
+ *          return.
+ * @param   file source file of the assertion
+ * @param   line source line of the assertion
+ * @param   expr the asserted expression as a string*/
+void ext4_user_assert(const char *file, int line, const char *expr)
+#if defined(__GNUC__) || defined(__clang__)
+	__attribute__((noreturn))
+#endif
+	;
+
+#define ext4_assert(_v)                                                        \
+	do {                                                                   \
+		if (!(_v))                                                     \
+			ext4_user_assert(__FILE__, __LINE__, #_v);             \
+	} while (0)
+#elif CONFIG_HAVE_OWN_ASSERT
 #include <stdio.h>
 
 #define ext4_assert(_v)                                                        \
