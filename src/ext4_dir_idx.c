@@ -1391,10 +1391,10 @@ int ext4_dir_dx_add_entry(struct ext4_inode_ref *parent,
 	/* Where to save new entry */
 	uint32_t blk_hash = ext4_dir_dx_entry_get_hash(dx_blk->position + 1);
 	if (hinfo.hash >= blk_hash)
-		r = ext4_dir_try_insert_entry(&fs->sb, parent, &new_block,
+		rc2 = ext4_dir_try_insert_entry(&fs->sb, parent, &new_block,
 						child, name, name_len);
 	else
-		r = ext4_dir_try_insert_entry(&fs->sb, parent, &target_block,
+		rc2 = ext4_dir_try_insert_entry(&fs->sb, parent, &target_block,
 						child, name, name_len);
 
 	/* Cleanup */
@@ -1405,7 +1405,8 @@ int ext4_dir_dx_add_entry(struct ext4_inode_ref *parent,
 /* Cleanup operations */
 
 release_target_index:
-	rc2 = r;
+	if (r != EOK)
+		rc2 = r;
 
 	r = ext4_block_set(fs->bdev, &target_block);
 	if (r != EOK)
