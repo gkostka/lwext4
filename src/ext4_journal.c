@@ -868,7 +868,7 @@ jbd_iterate_block_table(struct jbd_fs *jbd_fs,
 }
 
 static void jbd_display_block_tags(struct jbd_fs *jbd_fs,
-				   struct tag_info *tag_info,
+				   struct tag_info *tag_info __unused,
 				   void *arg)
 {
 	uint32_t *iblock = arg;
@@ -2026,7 +2026,7 @@ static int
 jbd_journal_prepare_revoke(struct jbd_journal *journal,
 			   struct jbd_trans *trans)
 {
-	int rc = EOK, i = 0;
+	int rc = EOK;
 	struct ext4_block desc_block = EXT4_BLOCK_ZERO();
 	int32_t tag_tbl_size = 0;
 	uint32_t desc_iblock = 0;
@@ -2095,7 +2095,6 @@ again:
 		blocks_entry += record_len;
 		tag_tbl_size -= record_len;
 
-		i++;
 	}
 	if (rc == EOK && desc_iblock) {
 		if (header != NULL)
