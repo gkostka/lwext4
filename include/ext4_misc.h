@@ -134,7 +134,7 @@ static inline uint16_t reorder16(uint16_t n)
 	(s, f, v) do { (s)->f = (v); }                                         \
 	while (0)
 
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__clang__)
  #ifndef __unused
  #define __unused __attribute__ ((__unused__))
  #endif
