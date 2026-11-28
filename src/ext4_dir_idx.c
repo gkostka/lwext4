@@ -993,7 +993,6 @@ static int ext4_dir_dx_split_data(struct ext4_inode_ref *inode_ref,
 	}
 
 	uint32_t idx = 0;
-	uint32_t real_size = 0;
 
 	/* Initialize hinfo */
 	struct ext4_hash_info hinfo_tmp;
@@ -1025,7 +1024,6 @@ static int ext4_dir_dx_split_data(struct ext4_inode_ref *inode_ref,
 			sort[idx].hash = hinfo_tmp.hash;
 
 			entry_buffer_ptr += rec_len;
-			real_size += rec_len;
 			idx++;
 		}
 

@@ -2026,7 +2026,7 @@ static int
 jbd_journal_prepare_revoke(struct jbd_journal *journal,
 			   struct jbd_trans *trans)
 {
-	int rc = EOK, i = 0;
+	int rc = EOK;
 	struct ext4_block desc_block = EXT4_BLOCK_ZERO();
 	int32_t tag_tbl_size = 0;
 	uint32_t desc_iblock = 0;
@@ -2095,7 +2095,6 @@ again:
 		blocks_entry += record_len;
 		tag_tbl_size -= record_len;
 
-		i++;
 	}
 	if (rc == EOK && desc_iblock) {
 		if (header != NULL)
