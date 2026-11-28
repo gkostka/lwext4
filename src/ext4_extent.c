@@ -733,15 +733,15 @@ static void ext4_ext_drop_refs(struct ext4_inode_ref *inode_ref,
  */
 static int ext4_ext_check(struct ext4_inode_ref *inode_ref,
 			  struct ext4_extent_header *eh, uint16_t depth,
-			  ext4_fsblk_t pblk)
+			  ext4_fsblk_t pblk __unused)
 {
 	struct ext4_extent_tail *tail;
 	struct ext4_sblock *sb = &inode_ref->fs->sb;
 	bool root = eh == ext_inode_hdr(inode_ref->inode);
 	uint32_t buf_size;
 	uint16_t max;
-	const char *error_msg;
-	(void)error_msg;
+	/* Only read by ext4_dbg(), which is empty without CONFIG_DEBUG_PRINTF */
+	const char *error_msg __unused;
 
 	/*
 	 * Number of entries that fit in the buffer holding the header.
