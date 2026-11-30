@@ -274,14 +274,15 @@ static bool ext4_block_in_group(struct ext4_sblock *s, ext4_fsblk_t baddr,
  *          need to use it within a single byte (to ensure we get endianness right).
  *          We can use memset for the rest of the bitmap as there are no other users.
  */
-static void ext4_fs_mark_bitmap_end(int start_bit, int end_bit, void *bitmap)
+static void ext4_fs_mark_bitmap_end(uint32_t start_bit, uint32_t end_bit,
+				    void *bitmap)
 {
-	int i;
+	uint32_t i;
 
 	if (start_bit >= end_bit)
 		return;
 
-	for (i = start_bit; (unsigned)i < ((start_bit + 7) & ~7UL); i++)
+	for (i = start_bit; i < ((start_bit + 7) & ~7U); i++)
 		ext4_bmap_bit_set(bitmap, i);
 
 	if (i < end_bit)
@@ -375,6 +376,12 @@ static int ext4_fs_init_block_bitmap(struct ext4_block_group_ref *bg_ref)
 					  (ext4_block_group_cnt(sb) - 1));
 	} else {
 		group_blocks = ext4_get32(sb, blocks_per_group);
+	}
+
+	/* The group can not have more blocks than its bitmap has bits */
+	if (group_blocks > bitmap_bits) {
+		rc = EIO;
+		goto fail;
 	}
 
 	bool in_bg;
