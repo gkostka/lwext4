@@ -1229,6 +1229,10 @@ static int ext4_ext_correct_indexes(struct ext4_inode_ref *inode_ref,
 static inline bool ext4_ext_can_prepend(struct ext4_extent *ex1,
 					struct ext4_extent *ex2)
 {
+	/* A written and an unwritten extent never merge. */
+	if (ext4_ext_is_unwritten(ex1) != ext4_ext_is_unwritten(ex2))
+		return 0;
+
 	if (ext4_ext_pblock(ex2) + ext4_ext_get_actual_len(ex2) !=
 	    ext4_ext_pblock(ex1))
 		return 0;
@@ -1257,6 +1261,10 @@ static inline bool ext4_ext_can_prepend(struct ext4_extent *ex1,
 static inline bool ext4_ext_can_append(struct ext4_extent *ex1,
 				       struct ext4_extent *ex2)
 {
+	/* A written and an unwritten extent never merge. */
+	if (ext4_ext_is_unwritten(ex1) != ext4_ext_is_unwritten(ex2))
+		return 0;
+
 	if (ext4_ext_pblock(ex1) + ext4_ext_get_actual_len(ex1) !=
 	    ext4_ext_pblock(ex2))
 		return 0;
@@ -1315,6 +1323,8 @@ static int ext4_ext_insert_leaf(struct ext4_inode_ref *inode_ref,
 		    ext4_ext_can_prepend(curp->extent, newext)) {
 			unwritten = ext4_ext_is_unwritten(curp->extent);
 			curp->extent->first_block = newext->first_block;
+			ext4_ext_store_pblock(curp->extent,
+					      ext4_ext_pblock(newext));
 			curp->extent->block_count =
 			    to_le16(ext4_ext_get_actual_len(curp->extent) +
 				    ext4_ext_get_actual_len(newext));
@@ -1322,6 +1332,10 @@ static int ext4_ext_insert_leaf(struct ext4_inode_ref *inode_ref,
 				ext4_ext_mark_unwritten(curp->extent);
 
 			err = ext4_ext_dirty(inode_ref, curp);
+			/* The leaf's first extent moved: so must the
+			 * index keys above it. */
+			if (err == EOK)
+				err = ext4_ext_correct_indexes(inode_ref, path);
 			goto out;
 		}
 	}
